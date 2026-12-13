@@ -654,6 +654,50 @@ The goal is to maintain consistency across implementations so developers can eas
 
 Detailed AI development guidelines and workflows will be documented here.
 
+## Accounts and Authentication
+
+The `accounts` application uses Clerk session tokens to create or retrieve
+customer accounts. The backend issues its own access and rotating refresh JWTs;
+both carry a token version so logout-all immediately invalidates existing
+sessions. Refresh sessions have a 30-day absolute lifetime by default, even
+when the refresh token is rotated.
+
+Customer data is stored in a one-to-one profile with first and last name, phone
+number, and an uploaded profile image. Customers can keep multiple saved
+addresses, with at most one default shipping and one default billing address.
+Profile and address endpoints are scoped to the authenticated customer.
+
+Configure `CLERK_SECRET_KEY` and `CLERK_AUTHORIZED_PARTIES` in `.env` using
+values from your Clerk Dashboard and frontend origins. The API accepts only
+Clerk session tokens. To automatically seed profile names or link accounts by
+email, configure the Clerk session token template to include `first_name`,
+`last_name`, `email`, and `email_verified` claims. Email-based linking is
+allowed only when the verified-email claim is `true`. If these optional claims
+are absent, customers can fill in their profile through the profile endpoint.
+
+### Accounts API
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| POST | `/api/auth/` | Exchange a Clerk session token for profile and backend JWTs |
+| POST | `/api/auth/refresh/` | Rotate a refresh token |
+| POST | `/api/auth/logout-all/` | Revoke all sessions for the authenticated customer |
+| GET, PATCH | `/api/account/profile/` | Read or update the authenticated customer's profile |
+| GET, POST | `/api/account/addresses/` | List or save addresses |
+| GET, PATCH, DELETE | `/api/account/addresses/{id}/` | Read, update, or remove an owned address |
+
+Send authentication input as JSON:
+
+```json
+{
+  "provider": "clerk",
+  "token": "<Clerk session token>"
+}
+```
+
+Address country values use uppercase two-letter ISO 3166-1 codes (for example,
+`US`).
+
 ---
 
 ## License

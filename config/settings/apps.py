@@ -5,6 +5,7 @@ INSTALLED_APPS = [
     "unfold",
 
     # Django apps
+    "accounts.apps.AccountsConfig",
     "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",

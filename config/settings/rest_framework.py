@@ -1,6 +1,6 @@
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": (
-        "rest_framework_simplejwt.authentication.JWTAuthentication",
+        "accounts.core.jwtService.CustomJWTAuthentication",
     ),
 
     "DEFAULT_PERMISSION_CLASSES": (

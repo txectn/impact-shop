@@ -65,5 +65,5 @@ USE_I18N = True
 USE_TZ = True
 
 # Custom user model
-# AUTH_USER_MODEL = "app_name(change it according to your app name.).User" -> for custom user model
+AUTH_USER_MODEL = "accounts.User"
 

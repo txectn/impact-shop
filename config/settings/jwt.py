@@ -1,8 +1,15 @@
 from datetime import timedelta
+from types import SimpleNamespace
 
 import environ
 
 env = environ.Env()
+
+SESSION_POLICY = SimpleNamespace(
+    ABSOLUTE_LIFETIME=timedelta(
+        days=env.int("ABSOLUTE_SESSION_LIFETIME_DAYS", default=30),
+    ),
+)
 
 # JWT configuration
 SIMPLE_JWT = {
