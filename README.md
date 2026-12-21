@@ -1416,7 +1416,7 @@ Any use of this code is prohibited without permission.
 | [Admin Documentation](docs/admin.md) | Admin dashboard, registered models, and management options. |
 
 
-# Django Backend Starter Template
+# Django E-Commerce Backend Template
 
 A reusable Django REST Framework backend starter template designed to serve as the foundation for multiple website projects.
 
@@ -1425,7 +1425,6 @@ It provides a consistent project structure, reusable configurations, and standar
 ## Features
 
 - **Reusable Architecture:** A common foundation for different website backends.
-- **Modular Settings:** Organized Django configuration with separate settings modules.
 - **REST API:** Preconfigured Django REST Framework.
 - **JWT Authentication:** SimpleJWT integration with access and refresh tokens.
 - **Token Security:** Refresh-token rotation, blacklisting, and password-change token revocation.
