@@ -1411,7 +1411,7 @@ Any use of this code is prohibited without permission.
 
 | Document | Description |
 |---|---|
-| [Installation](docs/getting-started.md) | Requirements, installation, environment configuration, and running the project. |
+| [Installation](docs/installation.md) | Requirements, installation, environment configuration, and running the project. |
 | [API Documentation](docs/api/index.md) | API endpoints, request formats, responses, and errors. |
 | [Admin Documentation](docs/admin/index.md) | Admin dashboard, registered models, and management options. |
 

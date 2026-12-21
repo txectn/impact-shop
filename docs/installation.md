@@ -487,6 +487,7 @@ cp .env.example .env
 Configure it for Docker networking:
 
 ```env
+
 # ==========================================================
 # Environment
 # ==========================================================
@@ -497,42 +498,49 @@ ENV=development
 # ==========================================================
 SECRET_KEY=your-django-secret-key
 DEBUG=True
-ALLOWED_HOSTS=localhost,127.0.0.1,web
 
+# Allowed hosts (comma-separated)
+ALLOWED_HOSTS=127.0.0.1,localhost
+
+# ==========================================================
+# Database
 # ==========================================================
 # PostgreSQL
-# ==========================================================
-POSTGRES_PASSWORD=change-this-password
-
-DATABASE_URL=postgresql://postgres:change-this-password@postgres:5432/starter_db
+DATABASE_URL=postgresql://postgres:your-database-password@localhost:5432/your-database-name
 
 # ==========================================================
 # Redis
+# Redis database 0: Celery message broker
+# Redis database 1: Django cache
 # ==========================================================
-CELERY_BROKER_URL=redis://redis:6379/0
-REDIS_CACHE_URL=redis://redis:6379/1
+CELERY_BROKER_URL=redis://127.0.0.1:6379/0
+REDIS_CACHE_URL=redis://127.0.0.1:6379/1
 
 # ==========================================================
 # CORS
 # ==========================================================
-CORS_ALLOWED_ORIGINS=http://localhost:3000
+# Comma-separated allowed frontend origins
+CORS_ALLOWED_ORIGINS=http://localhost:3000,http://127.0.0.1:3000
+
 CORS_ALLOW_CREDENTIALS=True
 
 # ==========================================================
 # CSRF
 # ==========================================================
-CSRF_TRUSTED_ORIGINS=http://localhost:3000
+# Comma-separated trusted origins
+CSRF_TRUSTED_ORIGINS=http://localhost:3000,http://127.0.0.1:3000
 
 # ==========================================================
 # JWT
 # ==========================================================
-JWT_SIGNING_KEY=your-separate-jwt-signing-key
+JWT_SIGNING_KEY=your-jwt-signing-key
 
 ACCESS_TOKEN_LIFETIME_MINUTES=15
 REFRESH_TOKEN_LIFETIME_DAYS=7
 
 ROTATE_REFRESH_TOKENS=True
 BLACKLIST_AFTER_ROTATION=True
+
 CHECK_REVOKE_TOKEN=True
 
 AUTH_HEADER_TYPES=Bearer
@@ -540,8 +548,13 @@ AUTH_HEADER_TYPES=Bearer
 # ==========================================================
 # Clerk
 # ==========================================================
+# Get your secret key from the Clerk Dashboard.
 CLERK_SECRET_KEY=your-clerk-secret-key
+
+# Comma-separated frontend origins authorized to authenticate with Clerk.
 CLERK_AUTHORIZED_PARTIES=http://localhost:3000,http://127.0.0.1:3000
+
+# Maximum lifetime of a login session, even when refresh tokens rotate.
 ABSOLUTE_SESSION_LIFETIME_DAYS=30
 ```
 
