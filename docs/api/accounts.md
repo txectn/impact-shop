@@ -73,7 +73,8 @@ On successful authentication (`200 OK`), the backend returns the authenticated u
 | `profile.created_at`    | String         | ISO 8601 timestamp when the profile was created.                               |
 | `profile.updated_at`    | String         | ISO 8601 timestamp when the profile was last updated.                          |
 | `access_token`          | String         | Versioned JWT access token.                                                    |
-| `refresh_token`         | String         | Versioned JWT refresh token.                                                   |
+| `refresh_token`         | String         | Versioned JWT refresh token.
+| `is_new_user`           | Boolean        | Indicates whether this is a newly created user account.                        |
 
 ### **Error Responses**
 
