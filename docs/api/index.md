@@ -2,6 +2,6 @@
 
 | Document | Description |
 |---|---|
-| [Accounts App API](api/accounts.md) | Accounts app API documentation. |
+| [Accounts App API](accounts.md) | Accounts app API documentation. |
 
 
