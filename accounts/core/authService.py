@@ -76,6 +76,7 @@ class AuthService:
         return {
             "profile": profile,
             **tokens,
+            "is_new_user": created,
         }
 
     @staticmethod

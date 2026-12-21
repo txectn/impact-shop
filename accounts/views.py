@@ -6,7 +6,9 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from accounts.core.authService import AuthService
+from accounts.core.exceptions import ResourceOwnershipError
 from accounts.core.jwtService import JwtService
+from accounts.core.permissions import IsAccountResourceOwner
 from accounts.core.profileService import ProfileService
 from accounts.models import Address
 from accounts.serializers import (
@@ -61,11 +63,12 @@ class LogoutAllView(APIView):
 
 
 class ProfileView(APIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, IsAccountResourceOwner]
     parser_classes = [JSONParser, FormParser, MultiPartParser]
 
     def get(self, request):
         profile = ProfileService.get_profile(request.user)
+        self.check_object_permissions(request, profile)
         serializer = ProfileSerializer(
             profile,
             context={"request": request},
@@ -73,7 +76,13 @@ class ProfileView(APIView):
         return Response(serializer.data)
 
     def patch(self, request):
+        if (
+            "user" in request.data
+            and str(request.data.get("user")) != str(request.user.pk)
+        ):
+            raise ResourceOwnershipError()
         profile = ProfileService.get_profile(request.user)
+        self.check_object_permissions(request, profile)
         serializer = ProfileSerializer(
             profile,
             data=request.data,
@@ -97,21 +106,37 @@ class AddressViewSet(
     viewsets.GenericViewSet,
 ):
     serializer_class = AddressSerializer
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, IsAccountResourceOwner]
     queryset = Address.objects.none()
 
     def get_queryset(self):
-        profile = ProfileService.get_profile(self.request.user)
-        return Address.objects.filter(profile=profile)
+        if self.action == "list":
+            profile = ProfileService.get_profile(self.request.user)
+            return Address.objects.filter(profile=profile)
+        return Address.objects.select_related("profile")
 
     def perform_create(self, serializer):
         profile = ProfileService.get_profile(self.request.user)
+        if profile.user_id != self.request.user.pk:
+            raise ResourceOwnershipError()
+        if (
+            "profile" in self.request.data
+            and str(self.request.data.get("profile")) != str(profile.pk)
+        ):
+            raise ResourceOwnershipError()
         with transaction.atomic():
             self._clear_previous_defaults(profile, serializer.validated_data)
             serializer.save(profile=profile)
 
     def perform_update(self, serializer):
         profile = serializer.instance.profile
+        if profile.user_id != self.request.user.pk:
+            raise ResourceOwnershipError()
+        if (
+            "profile" in self.request.data
+            and str(self.request.data.get("profile")) != str(profile.pk)
+        ):
+            raise ResourceOwnershipError()
         with transaction.atomic():
             self._clear_previous_defaults(
                 profile,
@@ -119,6 +144,11 @@ class AddressViewSet(
                 exclude_pk=serializer.instance.pk,
             )
             serializer.save()
+
+    def perform_destroy(self, instance):
+        if instance.profile.user_id != self.request.user.pk:
+            raise ResourceOwnershipError()
+        super().perform_destroy(instance)
 
     @staticmethod
     def _clear_previous_defaults(profile, validated_data, exclude_pk=None):

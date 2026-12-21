@@ -1,4 +1,9 @@
-from rest_framework.exceptions import APIException
+from rest_framework.exceptions import APIException, PermissionDenied
+
+
+class ResourceOwnershipError(PermissionDenied):
+    default_detail = "You do not have permission to access or modify another user's resource."
+    default_code = "resource_ownership_error"
 
 
 class ProviderAuthenticationError(APIException):

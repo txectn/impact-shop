@@ -27,11 +27,6 @@ UNFOLD = {
                         "icon": "person",
                         "link": "/admin/accounts/profile/",
                     },
-                    {
-                        "title": "Addresses",
-                        "icon": "location_on",
-                        "link": "/admin/accounts/address/",
-                    },
                 ],
             },
         ],

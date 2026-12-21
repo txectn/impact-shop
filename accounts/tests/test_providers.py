@@ -10,6 +10,22 @@ from accounts.core.exceptions import (
     ProviderUnavailableError,
 )
 from accounts.core.providers.clerk import ClerkProvider
+from accounts.core.providers.test import TestProvider
+
+
+class TestProviderTests(SimpleTestCase):
+    def test_valid_hardcoded_token_returns_hardcoded_identity(self):
+        identity = TestProvider().validate_token("test-token-123")
+
+        self.assertEqual(identity.provider_uid, "user_mock_123test")
+        self.assertEqual(identity.email, "test@example.com")
+        self.assertTrue(identity.email_verified)
+        self.assertEqual(identity.first_name, "Test")
+        self.assertEqual(identity.last_name, "User")
+
+    def test_invalid_token_raises_authentication_error(self):
+        with self.assertRaises(ProviderAuthenticationError):
+            TestProvider().validate_token("wrong-token")
 
 
 class ClerkProviderTests(SimpleTestCase):
@@ -44,7 +60,7 @@ class ClerkProviderTests(SimpleTestCase):
 
         identity = ClerkProvider().validate_token("session-token")
 
-        self.assertEqual(identity.provider_uid, "user_123")
+        self.assertEqual(identity.provider_uid, "user_123clerk")
         self.assertEqual(identity.email, "shopper@example.com")
         self.assertTrue(identity.email_verified)
         options = authenticate_request.call_args.args[1]

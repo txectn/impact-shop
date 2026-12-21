@@ -4,7 +4,7 @@ from django.contrib.auth.admin import (
     UserAdmin as DjangoUserAdmin,
 )
 from django.contrib.auth.models import Group
-from unfold.admin import ModelAdmin
+from unfold.admin import ModelAdmin, TabularInline
 from unfold.forms import (
     AdminPasswordChangeForm,
     UserChangeForm as UnfoldUserChangeForm,
@@ -98,6 +98,23 @@ class CustomUserAdmin(DjangoUserAdmin, ModelAdmin):
     readonly_fields = ("created_at", "updated_at", "token_version")
 
 
+class AddressInline(TabularInline):
+    model = Address
+    extra = 0
+    can_delete = False
+    show_change_link = False
+    readonly_fields = ("created_at", "updated_at")
+
+    def has_add_permission(self, request, obj=None):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+
 @admin.register(Profile)
 class ProfileAdmin(ModelAdmin):
     list_display = ("user", "first_name", "last_name", "phone_number")
@@ -111,24 +128,4 @@ class ProfileAdmin(ModelAdmin):
 
     readonly_fields = ("created_at", "updated_at")
 
-
-@admin.register(Address)
-class AddressAdmin(ModelAdmin):
-    list_display = (
-        "label",
-        "recipient_name",
-        "city",
-        "country",
-        "is_default_shipping",
-        "is_default_billing",
-    )
-
-    list_filter = ("country", "is_default_shipping", "is_default_billing")
-
-    search_fields = (
-        "profile__user__email",
-        "recipient_name",
-        "address_line1",
-    )
-
-    readonly_fields = ("created_at", "updated_at")
+    inlines = (AddressInline,)

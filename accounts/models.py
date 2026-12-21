@@ -1,8 +1,17 @@
 from django.contrib.auth.base_user import BaseUserManager
 from django.contrib.auth.models import AbstractUser
-from django.core.validators import RegexValidator
+from django.core.exceptions import ValidationError
 from django.db import models
 from django.db.models import Q
+
+from accounts.core.validators import (
+    validate_city,
+    validate_country_code,
+    validate_country_phone_number,
+    validate_e164_phone_number,
+    validate_postal_code,
+    validate_region,
+)
 
 class UserManager(BaseUserManager):
     use_in_migrations = True
@@ -75,7 +84,11 @@ class Profile(models.Model):
     )
     first_name = models.CharField(max_length=150, blank=True)
     last_name = models.CharField(max_length=150, blank=True)
-    phone_number = models.CharField(max_length=32, blank=True)
+    phone_number = models.CharField(
+        max_length=32,
+        blank=True,
+        validators=[validate_e164_phone_number],
+    )
     profile_image = models.ImageField(
         upload_to="profiles/",
         blank=True,
@@ -99,17 +112,12 @@ class Address(models.Model):
     phone_number = models.CharField(max_length=32)
     address_line1 = models.CharField(max_length=255)
     address_line2 = models.CharField(max_length=255, blank=True)
-    city = models.CharField(max_length=100)
-    region = models.CharField(max_length=100, blank=True)
+    city = models.CharField(max_length=100, validators=[validate_city])
+    region = models.CharField(max_length=100, blank=True, validators=[validate_region])
     postal_code = models.CharField(max_length=20)
     country = models.CharField(
         max_length=2,
-        validators=[
-            RegexValidator(
-                regex=r"^[A-Z]{2}$",
-                message="Use a two-letter uppercase ISO 3166-1 country code.",
-            ),
-        ],
+        validators=[validate_country_code],
     )
     is_default_shipping = models.BooleanField(default=False)
     is_default_billing = models.BooleanField(default=False)
@@ -136,6 +144,38 @@ class Address(models.Model):
                 name="accounts_one_default_billing",
             ),
         ]
+
+    def clean(self):
+        super().clean()
+        errors = {}
+        if self.city:
+            try:
+                self.city = validate_city(self.city)
+            except ValidationError as exc:
+                errors["city"] = exc.messages
+        if self.region:
+            try:
+                self.region = validate_region(self.region)
+            except ValidationError as exc:
+                errors["region"] = exc.messages
+        if self.country and self.postal_code:
+            try:
+                self.postal_code = validate_postal_code(
+                    self.postal_code,
+                    self.country,
+                )
+            except ValidationError as exc:
+                errors["postal_code"] = exc.messages
+        if self.country and self.phone_number:
+            try:
+                self.phone_number = validate_country_phone_number(
+                    self.phone_number,
+                    self.country,
+                )
+            except ValidationError as exc:
+                errors["phone_number"] = exc.messages
+        if errors:
+            raise ValidationError(errors)
 
     def __str__(self):
         return f"{self.label}: {self.address_line1}, {self.city}"
