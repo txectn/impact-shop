@@ -1407,6 +1407,13 @@ Any use of this code is prohibited without permission.
 
 
 
+# Documentation
+
+| Document | Description |
+|---|---|
+| [Getting Started](docs/getting-started.md) | Requirements, installation, environment configuration, and running the project. |
+| [API Documentation](docs/api/index.md) | API endpoints, request formats, responses, and errors. |
+| [Admin Documentation](docs/admin.md) | Admin dashboard, registered models, and management options. |
 
 
 # Django Backend Starter Template
@@ -1430,14 +1437,6 @@ It provides a consistent project structure, reusable configurations, and standar
 - **File Management:** Automatic cleanup of files associated with deleted or replaced model instances using `django-cleanup`.
 - **CORS and CSRF:** Environment-based cross-origin and CSRF configuration.
 - **AI Development Guidelines:** Instructions for AI assistants to follow established project patterns and conventions.
-
-## Documentation
-
-| Document | Description |
-|---|---|
-| [Getting Started](docs/getting-started.md) | Requirements, installation, environment configuration, and running the project. |
-| [API Documentation](docs/api/index.md) | API endpoints, request formats, responses, and errors. |
-| [Admin Documentation](docs/admin.md) | Admin dashboard, registered models, and management options. |
 
 ## License
 
