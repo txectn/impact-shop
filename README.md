@@ -1436,7 +1436,7 @@ It provides a consistent project structure, reusable configurations, and standar
 | Document | Description |
 |---|---|
 | [Getting Started](docs/getting-started.md) | Requirements, installation, environment configuration, and running the project. |
-| [API Documentation](docs/api.md) | API endpoints, request formats, responses, and errors. |
+| [API Documentation](docs/api/index.md) | API endpoints, request formats, responses, and errors. |
 | [Admin Documentation](docs/admin.md) | Admin dashboard, registered models, and management options. |
 
 ## License
