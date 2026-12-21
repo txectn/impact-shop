@@ -1386,7 +1386,18 @@ Addresses are **view-only** inside the Profile admin. There is no standalone `Ad
 
 # License
 
-Any use of this code is prohibited without permission. -->
+Any use of this code is prohibited without permission.
+
+
+
+
+
+
+ -->
+
+
+
+
 
 
 
@@ -1431,3 +1442,4 @@ It provides a consistent project structure, reusable configurations, and standar
 ## License
 
 See the [LICENSE](LICENSE) file for license information.
+
